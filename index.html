@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوسف ميوزك</title>
+<style>
+body {
+  margin: 0;
+  background: #10101a;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+header {
+  padding: 35px 15px;
+  background: linear-gradient(135deg,#6b21a8,#17172b);
+}
+h1 { font-size: 32px; }
+.card {
+  margin: 20px;
+  padding: 25px;
+  background: #222238;
+  border-radius: 18px;
+}
+button {
+  background: #9333ea;
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 22px;
+  font-size: 17px;
+  margin: 8px;
+}
+input { max-width: 100%; }
+</style>
+</head>
+<body>
+<header>
+<h1>🎵 يوسف ميوزك</h1>
+<p>عالم الموسيقى الخاص بك</p>
+</header>
+<div class="card">
+<h2>🎧 مشغل الموسيقى</h2>
+<input type="file" id="music" accept="audio/*">
+<audio id="player" controls style="width:100%;margin-top:20px"></audio>
+</div>
+<div class="card">
+<h2>🎙️ تسجيل صوتك</h2>
+<button onclick="record()">بدء التسجيل</button>
+<button onclick="stopRecord()">إيقاف التسجيل</button>
+<p id="status">جاهز للتسجيل</p>
+<audio id="voice" controls></audio>
+</div>
+<script>
+music.onchange = function() {
+  player.src = URL.createObjectURL(music.files[0]);
+};
+let recorder, chunks=[];
+async function record() {
+ try {
+  let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recorder=new MediaRecorder(stream);
+  chunks=[];
+  recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.onstop=()=>{
+   voice.src=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));
+   stream.getTracks().forEach(t=>t.stop());
+  };
+  recorder.start();
+  status.innerText="جاري التسجيل...";
+ } catch(e) { status.innerText="تعذر تشغيل المايكروفون"; }
+}
+function stopRecord() {
+ if(recorder && recorder.state==="recording") {
+  recorder.stop();
+  status.innerText="تم التسجيل";
+ }
+}
+</script>
+</body>
+</html>
