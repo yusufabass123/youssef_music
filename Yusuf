@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d1d">
+<title>يوسف ميوزك</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:linear-gradient(145deg,#100d1d,#28133f);
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+header{text-align:center;padding:25px}
+header h1{font-size:32px;color:#c18aff}
+header p{color:#c7b5da}
+.card{
+ background:#211832;
+ border:1px solid #593d77;
+ border-radius:20px;
+ padding:20px;
+ margin:18px auto;
+ max-width:600px;
+}
+h2{color:#d5aaff}
+button{
+ background:linear-gradient(90deg,#923fff,#c14cbb);
+ color:white;border:0;
+ padding:13px 20px;
+ border-radius:12px;
+ font-size:16px;
+ margin:5px;
+}
+input[type=file]{
+ width:100%;padding:12px;
+ background:#302442;color:white;
+ border-radius:10px;
+}
+audio{width:100%;margin-top:15px}
+.track{
+ background:#35264a;
+ padding:12px;border-radius:12px;
+ margin:10px 0;
+ overflow-wrap:anywhere;
+}
+footer{text-align:center;color:#bda9d2;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+<div style="font-size:55px">🎵</div>
+<h1>يوسف ميوزك</h1>
+<p>عالمك الموسيقي الخاص</p>
+</header>
+
+<div class="card">
+<h2>🎧 مكتبة الأغاني</h2>
+<input type="file" id="files" accept="audio/*" multiple>
+<div id="songs"></div>
+<audio id="player" controls></audio>
+</div>
+
+<div class="card">
+<h2>🎙️ تسجيل صوتك</h2>
+<button id="start">بدء التسجيل</button>
+<button id="stop" disabled>إيقاف التسجيل</button>
+<p id="status">جاهز للتسجيل</p>
+<div id="recordings"></div>
+</div>
+
+<div class="card">
+<h2>🎚️ التحكم بالصوت</h2>
+<label>مستوى الصوت</label>
+<input type="range" min="0" max="1" step="0.05"
+value="0.8" id="volume">
+<br><br>
+<label>سرعة الأغنية</label>
+<select id="speed">
+<option value="0.75">0.75</option>
+<option value="1" selected>عادي</option>
+<option value="1.25">1.25</option>
+<option value="1.5">1.5</option>
+<option value="2">2</option>
+</select>
+</div>
+
+<div class="card">
+<h2>🤖 الذكاء الاصطناعي</h2>
+<p>قريباً: استنساخ صوتك الشخصي وإنشاء الأغاني بصوتك بعد موافقتك.</p>
+</div>
+
+<footer>
+يوسف ميوزك © 2026
+</footer>
+
+<script>
+const files=document.getElementById("files");
+const player=document.getElementById("player");
+const songs=document.getElementById("songs");
+const recordings=document.getElementById("recordings");
+
+files.onchange=()=>{
+ songs.innerHTML="";
+ [...files.files].forEach(file=>{
+  const url=URL.createObjectURL(file);
+  const div=document.createElement("div");
+  div.className="track";
+  const name=document.createElement("span");
+  name.textContent="🎵 "+file.name;
+  const btn=document.createElement("button");
+  btn.textContent="تشغيل";
+  btn.onclick=()=>{
+   player.src=url;
+   player.play();
+  };
+  div.append(name,btn);
+  songs.appendChild(div);
+ });
+};
+
+document.getElementById("volume").oninput=e=>{
+ player.volume=Number(e.target.value);
+};
+
+document.getElementById("speed").onchange=e=>{
+ player.playbackRate=Number(e.target.value);
+};
+
+let recorder;
+let chunks=[];
+
+document.getElementById("start").onclick=async()=>{
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recorder=new MediaRecorder(stream);
+  chunks=[];
+  recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.onstop=()=>{
+   const blob=new Blob(chunks,{type:recorder.mimeType});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement("a");
+   a.href=url;
+   a.download="Youssef-Music.webm";
+   a.textContent="🎙️ تحميل التسجيل";
+   recordings.appendChild(a);
+   stream.getTracks().forEach(t=>t.stop());
+  };
+  recorder.start();
+  document.getElementById("start").disabled=true;
+  document.getElementById("stop").disabled=false;
+  document.getElementById("status").textContent="جاري التسجيل...";
+ }catch(e){
+  document.getElementById("status").textContent="تعذر تشغيل المايكروفون";
+ }
+};
+
+document.getElementById("stop").onclick=()=>{
+ if(recorder && recorder.state==="recording"){
+  recorder.stop();
+  document.getElementById("start").disabled=false;
+  document.getElementById("stop").disabled=true;
+  document.getElementById("status").textContent="تم التسجيل";
+ }
+};
+</script>
+
+</body>
+</html>
